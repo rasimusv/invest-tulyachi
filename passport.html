@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тюлячи · Паспорт участка</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#141414;font:16px/1.45 system-ui,sans-serif;background:white}
+main,header>div,footer>div{max-width:1080px;padding:24px 4%;margin:auto}
+header,footer{background:#113e35;color:white}
+small{font-size:13px;font-weight:650;letter-spacing:.06em;color:#dceee4}
+h1{font-size:clamp(34px,5vw,62px);line-height:1.04;letter-spacing:-.045em;margin:15px 0}
+p{margin:8px 0;max-width:78ch}header p{color:#ddd}
+h2{font-size:23px;margin:0 0 15px;letter-spacing:-.035em}h3{font-size:17px;margin:0 0 14px}
+section{margin:15px 0 36px;border-top:2px solid;padding-top:14px}
+article{border-left:3px solid #232323;padding-left:14px;margin:20px 0 28px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 18px}
+label{display:flex;flex-direction:column;justify-content:end;gap:6px;font-size:14px;font-weight:550;min-width:0}
+.wide{grid-column:1/-1}
+input,select,textarea,button{font:inherit;font-size:16px;border:1px solid #999;background:white;color:#111;min-width:0;width:100%;border-radius:5px;padding:10px;font-weight:400}
+textarea{resize:vertical}input:focus,textarea:focus,select:focus{outline:2px solid #113e35;outline-offset:1px}
+button{cursor:pointer;width:auto;font-weight:650;border:0;padding:12px 18px}
+button:first-of-type{background:#dceee4}button:hover{box-shadow:0 0 0 2px #888}
+footer{position:sticky;bottom:0}footer>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:14px}
+#status{flex:1;font-size:14px;margin-right:8px}output{display:none}
+@media(max-width:740px){.grid{grid-template-columns:1fr}footer>div{padding-block:10px}#status{flex-basis:100%}button{padding:10px;font-size:14px}footer{position:static}}
+@page{margin:14mm;size:A4}
+@media print{
+body{font-size:10pt}header,small{background:white;color:black}header p,footer,input,textarea,select,.hint{display:none}
+main,header>div{padding:0}h1{font-size:22pt}h2{font-size:15pt;margin-bottom:8px}h3{font-size:12pt;margin-bottom:6px}
+section{margin:12px 0;padding-top:6px}section:not(#networks),article,label{break-inside:avoid}
+h2,h3{break-after:avoid}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px}
+article{padding-left:8px;margin:12px 0}label{font-size:9pt;gap:1px;justify-content:start}
+output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;border-bottom:1px solid #bbb;padding-bottom:2px}
+}
+</style>
+<header><div>
+<small><a style="color:inherit" href="./#atlas">ИНВЕСТ ТЮЛЯЧИ</a> &nbsp; / &nbsp; УПРАВЛЯЮЩАЯ КОМПАНИЯ</small>
+<h1>Паспорт участка</h1>
+<p>Заполните один паспорт на один участок. Укажите доступные именно здесь ресурсы на дату проверки. Оставьте неизвестные значения пустыми. Ноль означает подтверждённое нулевое значение.</p>
+<p>Данные остаются в этой вкладке. Перед закрытием скачайте JSON. После закрытия формы введённые данные исчезнут.</p>
+</div></header>
+<main><form autocomplete="off"></form><noscript>Для заполнения формы включите JavaScript в браузере.</noscript></main><p style="font:14px/1.5 Onest,Arial,sans-serif;text-align:center;padding:15px 20px">Сайт создан командой <a href="https://meteorum.io/" target="_blank" rel="noopener noreferrer">meteorum.io</a> в дар Тюлячинскому району</p>
+<footer><div><span id="status" role="status">Черновик без автосохранения</span><button id="save">Скачать JSON</button><button id="paper">Печать / PDF</button></div></footer>
+<script>
+const form=document.querySelector('form'),statusText=document.querySelector('#status')
+function add(parent,tag,text='',cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e
+}
+function fields(parent,prefix,rows){
+ const grid=add(parent,'div','','grid')
+ for(const [key,title,type] of rows){
+  const label=add(grid,'label',title,type==='long'?'wide':'')
+  const choices=Array.isArray(type)
+  const el=add(label,choices?'select':type==='long'?'textarea':'input')
+  if(choices)for(const v of ['',...type])el.add(new Option(v||'Не указано',v))
+  if(type==='date')el.type='date'
+  el.name=prefix+'.'+key
+  add(label,'output')
+ }
+}
+function section(id,title,rows){
+ const s=add(form,'section');s.id=id;add(s,'h2',title)
+ if(rows)fields(s,id,rows)
+ return s
+}
+section('site','01 / Участок и статус',[
+ ['name','Название площадки и участка'],['id','Кадастровый номер или иной ID'],['checked','Проверено на дату','date'],
+ ['availability','Доступность',['Свободен','В резерве','Занят','Готовится','Требует проверки']],['availableFrom','Можно передать с','date'],['areaHa','Площадь единого контура, га'],
+ ['address','Адрес или координаты'],['rights','Правообладатель и вид права'],['use','Разрешённое использование'],
+ ['plan','План границ и точек подключения — ссылка или имя приложенного файла','long'],
+ ['limits','Размеры зоны застройки, рельеф, охранные зоны, обременения и условия освобождения','long']
+])
+section('access','02 / Грузовой подъезд',[
+ ['gate','Въезд, координаты ворот'],['widthM','Ширина проезда, м'],['heightM','Ограничение по высоте, м'],
+ ['load','Лимит массы и нагрузки на ось, т'],['turn','Разворот и ожидание фур'],['road','Покрытие до границы участка'],
+ ['route','Маршрут до магистрали и расстояние, км. Узкие места, сезонные ограничения и часы въезда','long']
+])
+const networks=section('networks','03 / Инженерные сети')
+add(networks,'p','Укажите остаток, который можно выделить на границе участка, и длину недостающей линии. Для каждой сети уточните состав работ, НДС, дату и источник расчёта.','hint')
+for(const [id,title,unit,note] of [
+ ['electricity','Электричество','кВт','Напряжение и категория надёжности'],
+ ['gas','Газ','м³/ч','Давление газа'],
+ ['water','Вода','м³/ч','Напор и качество воды'],
+ ['sewer','Водоотведение','м³/ч','Допустимый состав стоков и требования к очистке']
+]){
+ const box=add(networks,'article');add(box,'h3',title)
+ fields(box,'networks.'+id,[
+  ['state','Присоединение',['Подключено','Точка на границе','Нужна линия','Нужно усиление','Недоступно','Требует проверки']],
+  ['capacity','Доступно, '+unit],['distanceM','До точки подключения, м'],
+  ['connectionRub','Подключение, ₽'],['tariff','Тариф, ₽ за единицу с указанием единицы'],['term','Срок и от какого события'],
+  ['notes',note+'. Точка, работы, НДС, источник и дата','long']
+ ])
+}
+section('terms','04 / Условия размещения',[
+ ['rent','Аренда, ₽ за площадь и период'],['purchase','Выкуп, ₽ за участок или за м²'],['vat','НДС по каждому платежу'],
+ ['fees','Прочие платежи, услуги парка, периодичность, индексация и условия выкупа','long']
+])
+section('verification','05 / Кто подтвердил сведения',[
+ ['person','ФИО, организация и должность'],['phone','Рабочий телефон'],['email','Рабочая почта'],
+ ['basis','На основании каких документов проверены права, доступность и цены. Укажите даты, номера и приложения','long'],
+ ['pending','Что осталось уточнить, у кого и к какой дате','long']
+])
+let dirty=false
+form.addEventListener('submit',e=>e.preventDefault())
+form.addEventListener('input',()=>{
+ dirty=true;statusText.textContent='Изменения не сохранены. Скачайте JSON до закрытия.'
+})
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
+window.addEventListener('beforeprint',()=>{
+ for(const el of form.querySelectorAll('input,textarea,select'))el.nextElementSibling.textContent=el.value.trim()||'Не указано'
+})
+document.querySelector('#paper').onclick=()=>window.print()
+document.querySelector('#save').onclick=()=>{
+ const data={version:1,exportedAt:new Date().toISOString()}
+ for(const [path,value] of new FormData(form)){
+  const keys=path.split('.'),key=keys.pop()
+  const dest=keys.reduce((obj,k)=>obj[k]??={},data)
+  dest[key]=value.trim()||null
+ }
+ if(!data.site.id||!data.site.name){
+  statusText.textContent='Для выгрузки укажите название и номер или ID участка.'
+  form.elements.namedItem(!data.site.name?'site.name':'site.id').focus()
+  return
+ }
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}))
+ const a=add(document.body,'a')
+ a.href=url;a.download='Тюлячи_'+data.site.id.replace(/[^а-яёa-z0-9_-]/gi,'_')+'_'+data.exportedAt.slice(0,10)+'.json'
+ a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+ dirty=false;statusText.textContent='Проверьте файл в загрузках перед закрытием.'
+}
+</script>
+</html>

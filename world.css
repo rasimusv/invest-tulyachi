@@ -516,12 +516,12 @@ html[lang=tt] .heroBtns9{column-gap:13px;font-size:clamp(.88rem,3.98vw,1rem)}
 html[lang=tt] .heroBtns9 .primary9{padding-inline:.84em}
 html[lang=tt] .mPins9 button{max-width:123px}}
 @media(max-width:380px){html[lang=tt] .wideNav .logo9 img{width:29px}html[lang=tt] .wideNav .logo9{font-size:14.5px;max-width:53vw}}
-html[lang=tt] .ttPlaces{padding:clamp(34px,4.2vw,72px) 0}
-html[lang=tt] #lifeTT{padding-bottom:0}
-html[lang=tt] .ttPlaces h2{font-size:clamp(1.95rem,3.8vw,4.35rem);margin-bottom:20px}
-html[lang=tt] .ttChoices{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-bottom:19px}
-html[lang=tt] .ttChoices button{font-size:clamp(.95rem,1.14vw,1.22rem);font-weight:550;padding:10px 0;border-bottom:3px solid transparent;letter-spacing:-.02em;color:var(--muted)}
-html[lang=tt] .ttChoices [aria-pressed=true]{border-bottom-color:var(--orange);color:var(--ink)}
+.ttPlaces{padding:clamp(34px,4.2vw,72px) 0}
+#lifeTT{padding-bottom:0}
+.ttPlaces h2{font-size:clamp(1.95rem,3.8vw,4.35rem);margin-bottom:20px}
+.ttChoices{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-bottom:19px}
+.ttChoices button{font-size:clamp(.95rem,1.14vw,1.22rem);font-weight:550;padding:10px 0;border-bottom:3px solid transparent;letter-spacing:-.02em;color:var(--muted)}
+.ttChoices [aria-pressed=true]{border-bottom-color:var(--orange);color:var(--ink)}
 .ttReport{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(25px,4vw,82px);align-items:center}
 .ttReport figure{position:relative;background:#eef1e8;overflow:hidden}
 .ttReport figcaption{font-size:.76rem;position:absolute;bottom:10px;left:10px;max-width:90%;color:white;background:#101f3dd6;border-radius:2px;line-height:1.3;padding:6px 9px}
@@ -530,6 +530,66 @@ html[lang=tt] .ttChoices [aria-pressed=true]{border-bottom-color:var(--orange);c
 .ttReport p{font-size:clamp(1rem,1.21vw,1.5rem);line-height:1.48;letter-spacing:-.018em;max-width:52ch;margin-bottom:1.2em}
 .ttReport a,.ttReport button{font-size:clamp(1rem,1.1vw,1.32rem)}
 
-@media(max-width:850px){.ttReport{grid-template-columns:1fr;gap:23px}.ttReport img{aspect-ratio:1.89}html[lang=tt] .ttChoices{column-gap:17px;row-gap:0}html[lang=tt] .ttChoices button{padding:6px 0}html[lang=tt] .ttReport figcaption{font-size:.7rem;bottom:6px;left:7px;padding:4px 6px}}
+@media(max-width:850px){.ttReport{grid-template-columns:1fr;gap:23px}.ttReport img{aspect-ratio:1.89}.ttChoices{column-gap:17px;row-gap:0}.ttChoices button{padding:6px 0}.ttReport figcaption{font-size:.7rem;bottom:6px;left:7px;padding:4px 6px}}
 @media(min-width:981px) and (max-width:1150px){html[lang=tt] .wideNav nav{font-size:13px;gap:11px}}
 @media(min-width:1151px) and (max-width:1440px){html[lang=tt] .wideNav nav{font-size:14px;gap:14px}}
+
+/* Typography for local scripts, long labels and the two district sections */
+#lifeTT{padding-bottom:var(--space)}
+.ttPlaces .ttReport :where(h3,p){text-wrap:pretty}
+.world :where(.cap9,.primary9,.under9,.investLine,#residentOffer,.heroFoot9 a){text-wrap:pretty}
+#residentOffer{margin:9px 0;max-width:74ch}
+#oneFirm9 #reportSource{font-size:14px;font-weight:485}
+.world .ttChoices button{min-height:43px}
+.world .ttChoices button:focus-visible{outline-offset:1px}
+.world .ttReport img:not(.isMap){object-position:center 48%}
+html[lang=hi] .world .ttReport p,html[lang=hi] :is(.scale9 p,#brief9 p,.peerGrid9 p,.wText p,.mIntro9 p,.wideNav a,.investLine,.launch9 p,.ttChoices button,.zone9 p,.worldFirms p,.mapText p){line-height:1.6;letter-spacing:0}
+html[lang=hi] :is(.wideNav,.worldBlock,.scale9,#page9,#brief9) :is(h1,h2,h3,h4,summary,span,button,a,label){letter-spacing:0}
+html[lang=hi] :is(.labelResult9,#phaseChoice9,.ttChoices,.worldModes,.ttReport h3,.catEntry9 h3,.tm9){line-height:1.38}
+html[lang=zh-Hans] .world :is(h2,h3,h4,button,label,.primary9,.under9,.ttReport p,.ttChoices button){letter-spacing:0}
+html[lang=zh-Hans] .world p{line-height:1.65;line-break:strict;text-wrap:pretty}
+html[lang=zh-Hans] .wText h1{word-break:keep-all;letter-spacing:-.024em}
+html[lang=zh-Hans] .wText p{max-width:94%}
+html[lang=tr] :is(.wText h1,.worldBlock h2,.scale9 h2,.ttReport h3,.mNote9 h3,.catEntry9 h3){text-wrap:balance;hyphens:manual}
+html[lang=en] :is(.worldBlock h2,.scale9 h2,.wText h1,.mNote9 h3,.catEntry9 h3){text-wrap:balance}
+.world .wText :is(.cap9,p){text-wrap:pretty}
+html[lang=en] .wText h1{max-width:12ch}
+html[lang=hi] .wText h1{max-width:14.8ch;text-wrap:balance}
+.world .vol9 b,.world .investLine b{flex-shrink:0}
+.world .ttReport article,.world .mNote9,.world .calGrid9>div,.world .moneyFields9 label{min-width:0}
+.world .mCall9 h3{line-height:1.15}
+@media(min-width:1021px) and (max-width:1480px){
+.world .wideNav nav{gap:clamp(11px,1.1vw,17px);font-size:clamp(.875rem,1.03vw,1.1rem)}
+.world .wideNav>.wrap9{gap:14px}
+.world .wideNav .logo9{font-size:clamp(1.05rem,1.46vw,1.4rem)}
+.world .wideNav .primary9{padding-inline:1em}
+}
+@media(min-width:1021px) and (max-width:1340px){.world .wideNav .primary9{display:none}}
+@media(max-width:760px){
+.ttChoices{column-gap:18px}
+.world .ttReport figcaption{font-size:.76rem;max-width:94%;line-height:1.24}
+.world .ttReport .isMap{padding-bottom:44px}
+.world .ttChoices button{font-size:1rem}
+.world .contrast9 :is(th,td){white-space:normal;font-size:.84rem}
+.world .mOpts9{flex-wrap:wrap;column-gap:16px;row-gap:0;overflow:visible}
+.world .mOpts9 .my9{margin-left:0}
+.world .mOpts9 button{min-height:44px}
+.world :is(.calGrid9,.mBase9,.mapText,.moneyFields9,.flagPicks9){min-width:0}
+.world .listFirms9 button{grid-template-columns:minmax(0,.87fr) minmax(0,1.35fr)}
+.world .wPin{white-space:nowrap}
+html[lang=zh-Hans] .world .wText h1{line-height:1.15}
+html[lang=tr] .world .wText h1{max-width:15ch}
+html[lang=hi] .world .wText h1{line-height:1.26;max-width:15.4ch}
+html[lang=hi] .world .mPins9 button{line-height:1.26;padding:.58em .72em;max-width:130px}
+html[lang=hi] .world :is(.strip9 span,.strip9 b,.wPin){letter-spacing:0;line-height:1.35}
+}
+@media(max-width:420px){
+.world .heroBtns9{column-gap:14px}
+.world .heroBtns9 .primary9,.world .heroBtns9 .under9{font-size:clamp(.9rem,4vw,1rem)}
+.world .heroBtns9 .primary9{padding-inline:.9em}
+.world .logo9{line-height:1.24;white-space:normal}
+.world .wideNav .action9{gap:8px}
+.world .mPins9 button{max-width:120px}
+.world .listFirms9 button{grid-template-columns:1fr;gap:5px}
+.world .listFirms9 span{font-size:.94rem;color:var(--muted)}
+}

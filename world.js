@@ -22,7 +22,8 @@ function scan9(vals){
  const gaps=vals.map(diff9);
  const diffs=LC.lang==='tt'?gaps.map((v,i)=>v>0?pretty9(v)+' '+['га җир','МВт электр куәте','хезмәткәр','м³/сәг газ','м³/сәг су','м³/сәг агынты су агызу мөмкинлеге'][i]:'').filter(Boolean):gaps.map((v,i)=>v>0?(i===0||i===1?'':D.names[i]+' ')+pretty9(v)+' '+D.units[i]:'').filter(Boolean);
  const lines=[gaps[0]>0?D.actions[0]:'',gaps.slice(1).some(x=>x>0)?D.actions[1]:''].filter(Boolean);
- return [diffs.length?D.gap+' — '+diffs.join(' · '):D.inRange,lines.length?lines.join(' '):D.near]
+ const fit=LC.lang==='zh'?D.gap+diffs.map(s=>s.replace(/[\u00a0 ]/gu,'')).join('、'):D.gap+' — '+diffs.join(' · ');
+ return [diffs.length?fit:D.inRange,lines.length?lines.join(LC.lang==='zh'?'':' '):D.near]
 }
 const sectors9=['machinery','logistics','packaging','dairy'],photos9=['campus','hub','packaging','dairy'];
 function briefURL9(k){return 'projects/brief/'+LC.lang+'-'+sectors9[k]+'.pdf'}
@@ -35,7 +36,7 @@ function scope9(){
   const src=modelPhoto9(sector9);
   photo.dataset.shown=String(sector9);
   if(photo.getAttribute('src')!==src)photo.src=src;
-  photo.alt=D.imgAlt[sector9]+(LC.lang==='zh'?'。':'. ')+D.alt;
+  photo.alt=D.imgAlt[sector9]+(LC.lang==='zh'?'。':LC.lang==='hi'?'। ':'. ')+D.alt;
   const sheet=get9('sheet9');sheet.href=briefURL9(sector9);
   sheet.download='Tulyachi-'+sectors9[sector9]+'-'+LC.lang+'.pdf'
  }
@@ -60,8 +61,7 @@ const swapLinks9=()=>{
  list9('[data-locale]').forEach(a=>{
  const target=a.dataset.locale;const id=target==='ru'?({'#contacts':'#letter'}[dest]||dest):rt[dest]||dest;
  a.dataset.base9=a.dataset.base9||a.getAttribute('href').split('#')[0];
- const district=target==='ru'||target==='tt';
- const route=dest.startsWith('#site-')?(district?dest:'#park'):dest.startsWith('#life-')?(district?dest:'#district'):dest==='#sites'&&district?'#sites':id;
+ const route=dest==='#sites'?'#sites':id;
  a.setAttribute('href',a.dataset.base9+route);
  });
 };
@@ -164,27 +164,154 @@ function letterTT9(){
  return lines.join('\n')
 }
 
+// Each draft addresses the district on behalf of the visitor. Free text stays verbatim.
+function investorLetter14(){
+ const from=activeBrief9,lang=LC.lang,topic=clip9(get9('what9').value),goal=clip9(get9('goal9').value),when=clip9(get9('target9').value),budget=clip9(get9('cap9').value);
+ const kind=from.kind||'',original=topic&&topic===from.base,flags=flag9();
+ const area=original&&kind.startsWith('plot'),parcel=original&&kind.startsWith('parcel-');
+ const meeting=original&&(/^(plant[0-6]|map[1-4])$/.test(kind));
+ const park=original&&kind==='map0',farm=original&&kind==='map5',catalog=original&&kind.startsWith('catalog');
+ const out=[D.hello,''];
+ const values=current9();
+ const selected=ids=>flags.filter(i=>!ids.includes(i));
+ const needs=(names,exclude,joiner,tail)=>{const a=selected(exclude).map(i=>names[i]);return a.length>1?a.slice(0,-1).join(joiner)+(lang==='en'&&a.length>2?',':'')+tail+a.at(-1):a[0]||''};
+ const omit=meeting||catalog?[3]:parcel&&kind==='parcel-life-work'?[2]:area||kind==='parcel-site-land'?[0,1]:parcel&&kind==='parcel-site-rooms'?[0]:[];
+ const group=(a,j,t)=>needs(a,omit,j,t);
+ const hasModel=from.example&&values.flat().some(v=>v!==null);
+ const label=(key,val)=>{if(val)out.push(key+' — '+val)};
+ const figures=render=>{for(const [phase,items] of values.entries()){
+   const lines=items.map((v,j)=>v===null?'':render(pretty9(v),j)).filter(Boolean);
+   if(lines.length)out.push(D.phase[phase]+' · '+lines.join(lang==='zh'?'，':' · '));
+ }};
+ const note=from.note;
+ const problem=()=>{if(goal)out.push(goal);if(note)out.push(note)};
+ if(lang==='en'){
+  if(area)out.push('We’re interested in area 0'+kind.slice(4)+' on the Tulyachi Industrial Park plan.');
+  else if(meeting)out.push('Could you arrange an introduction to '+topic+'?');
+  else if(farm)out.push('Could you put us in touch with the owner of the livestock site at Starye Zyuri?');
+  else if(park)out.push('We’re considering Tulyachi Industrial Park for a new facility.');
+  else if(catalog)out.push('We’d like to explore the proposal “'+topic+'” in Tulyachi District.');
+  else if(!parcel){
+   out.push('We’re considering an investment in Tulyachi District.');
+   if(topic)label('Project',topic);
+  }
+  problem();
+  const req=group(['site selection','utility connections','staff recruitment and training','introductions to potential customers and suppliers','regional support programmes'],', ',' and ');
+  if(req)out.push('We’d appreciate your help with '+req+'.');
+  label(D.when,when);label(D.amount,budget);
+  if(hasModel)out.push('We’ve used your online example as a starting point for discussion.');
+  figures((v,i)=>i===2?v+' staff':D.names[i]+' '+v+' '+D.units[i]);
+  out.push('',D.visitor,'We would prefer to correspond in English.','Thank you.');
+ }else if(lang==='zh'){
+  if(area)out.push('我们有意了解图利亚奇工业园示意图中标注为“0'+kind.slice(4)+'”的地块。');
+  else if(meeting)out.push('我们希望与 '+topic+' 洽谈合作，烦请协助安排会谈。');
+  else if(park)out.push('我们正在考察图利亚奇工业园的投资条件。');
+  else if(farm)out.push('我们有意了解旧久里村养殖场的情况，请协助联系业主。');
+  else if(catalog)out.push('我们对贵区网站介绍的“'+topic+'”项目感兴趣。');
+  else if(!parcel){
+   out.push('我们正在评估在图利亚奇区投资的可行性。');
+   if(topic)out.push('拟投资项目为“'+topic+'”。');
+  }
+  problem();
+  const req=group(['比选厂址','核实水电气接入条件','联系招聘和培训机构','对接当地供应商及采购商','了解适用的扶持政策'],'、','，并');
+  if(req)out.push('希望贵区协助我们'+req+'。');
+  if(when)label('计划投产时间',when);if(budget)label('预计投资额',budget);
+  if(hasModel)out.push('以下需求参考了贵区网站的示例，供初步洽谈使用。');
+  figures((v,i)=>D.names[i]+v+D.units[i]);
+  out.push('',D.visitor,'如方便，敬请用中文回复。谢谢！');
+ }else if(lang==='tr'){
+  if(area)out.push('Tülyaçi Sanayi Parkı planında 0'+kind.slice(4)+' ile gösterilen alan hakkında bilgi almak istiyoruz.');
+  else if(meeting)out.push('Bizi '+topic+' yetkilileriyle tanıştırabilir misiniz?');
+  else if(park)out.push('Yeni tesisimiz için Tülyaçi Sanayi Parkı’nı değerlendiriyoruz.');
+  else if(farm)out.push('Starıye Zyuri’deki hayvancılık tesisinin sahibiyle görüşmek istiyoruz.');
+  else if(catalog)out.push('İnternet sitenizde yer alan “'+topic+'” projesiyle ilgileniyoruz.');
+  else if(!parcel){
+   out.push('Tülyaçi’de yatırım yapmayı planlıyoruz.');
+   if(topic)label('Projemiz',topic);
+  }
+  problem();
+  const req=group(['yatırım yeri seçimi','altyapı bağlantıları','personel temini','yerel firmalarla görüşme','yatırım destekleri'],', ',' ve ');
+  if(req)out.push(req[0].toLocaleUpperCase('tr-TR')+req.slice(1)+' konusunda desteğinizi rica ederiz.');
+  label(D.when,when);label(D.amount,budget);
+  if(hasModel)out.push('Ön görüşme için sitenizdeki örnek rakamlardan yararlandık.');
+  figures((v,i)=>i===2?v+' kişi':D.names[i]+' '+v+' '+D.units[i]);
+  out.push('',D.visitor,'Yazışmalarımızı mümkünse Türkçe sürdürmek isteriz.','Teşekkür ederiz.','Saygılarımızla,');
+ }else if(lang==='hi'){
+  if(area)out.push('हमें तुल्याची औद्योगिक पार्क के नक्शे पर 0'+kind.slice(4)+' से चिह्नित जगह के बारे में जानकारी चाहिए।');
+  else if(meeting)out.push('क्या आप '+topic+' की टीम से हमारी मुलाकात करा सकते हैं?');
+  else if(park)out.push('हम तुल्याची औद्योगिक पार्क में अपनी इकाई लगाने पर विचार कर रहे हैं।');
+  else if(farm)out.push('हम स्तारिये ज़्यूरी के पशुपालन फ़ार्म के मालिक से बात करना चाहते हैं।');
+  else if(catalog)out.push('आपकी वेबसाइट पर दी गई “'+topic+'” परियोजना में हमारी रुचि है।');
+  else if(!parcel){
+   out.push('हम तुल्याची में निवेश की संभावना पर विचार कर रहे हैं।');
+   if(topic)label('योजना',topic);
+  }
+  problem();
+  const req=group(['जगह चुनने','कनेक्शन लेने','कर्मचारियों की भर्ती करने','स्थानीय कंपनियों से मिलने','सरकारी योजनाएँ समझने'],', ',' और ');
+  if(req)out.push('हमें '+req+' में आपकी मदद चाहिए।');
+  label(D.when,when);label(D.amount,budget);
+  if(hasModel)out.push('वेबसाइट से लिए गए उदाहरण के आँकड़े');
+  const phases=[0,1].filter(k=>values[k].some(v=>v!==null));
+  if(phases.length){
+   out.push(phases.map(k=>D.phase[k]).join(' → '));
+   D.names.forEach((n,i)=>{
+    if(phases.every(k=>values[k][i]===null))return;
+    out.push(n+' '+phases.map(k=>values[k][i]===null?'—':pretty9(values[k][i])).join(' → ')+(i===2?'':' '+(i===0?'ha':D.units[i])));
+   });
+  }
+  out.push('',D.visitor,'हो सके तो जवाब हिंदी में दें।','धन्यवाद।');
+ }
+ return out.join('\n')
+}
+function projectEnquiry14(n,a,c){
+ const peers={'Local growers':'local growers','Haulier and gardening association':'a haulier and a local gardening association','Tulyachi District office':'the Tulyachi District office','Tulyachi plant nursery':'the Tulyachi plant nursery','Giniyatullin horse farm':'the Giniyatullin horse farm'};
+ const names=c.candidates.map(x=>LC.lang==='en'&&Object.hasOwn(peers,x[0])?peers[x[0]]:x[0]),p=a.issue?'':rub9(a.profit);
+ const conj={en:' and ',zh:'、',tr:' ve ',hi:' और ',tt:' һәм '}[LC.lang];
+ const people=names.slice(0,-1).join(LC.lang==='zh'?'、':', ')+conj+names.at(-1);
+ switch(LC.lang){
+  case 'zh':return '能否协助我们与'+people+'等潜在合作方洽谈？'+(p?'根据网站模型初步测算，年息税折旧摊销前利润约为'+pretty9(a.profit)+'卢布，供讨论参考。':'');
+  case 'hi':return 'हम '+people+' से बात करना चाहते हैं।'+(p?' वेबसाइट के हिसाब से सालाना EBITDA का अनुमान '+p+' है।':'');
+  case 'tr':return people+' ile görüşmek istiyoruz.'+(p?' Sitenizdeki hesaba göre tahmini yıllık FAVÖK '+p+'.':'');
+  case 'en':return 'Could you introduce us to '+people+'?'+(p?' Based on your calculator, we estimate annual EBITDA at '+p+'.':'');
+  default:return 'Менә кемнәр белән очрашырга телибез — '+people+'.'+(p?' Сайттагы исәп буенча еллык нәтиҗә — '+p+'. Бу якынча исәп кенә.':'');
+ }
+}
+
 function message9(russian){
  if(!russian&&LC.lang==='tt')return letterTT9();
- const c=russian?R:D,loc=russian?'ru':LC.hl,topic=clip9(get9('what9').value),native=activeBrief9.base&&activeBrief9.base===topic;
- const clauses=[c.hello,''];
- function add(key,val){if(val)clauses.push(key+' — '+val)}
- add(c.what,native&&russian?activeBrief9.ruBase:topic);
- const f=flag9();add(c.needs,f.map(j=>c.tasks[j]).join(', '));
- const goal=clip9(get9('goal9').value),a=activeBrief9.agenda;
- add(c.goal,russian&&a!=null&&goal===D.agenda[a]?R.agenda[a]:goal);add(c.when,clip9(get9('target9').value));add(c.amount,clip9(get9('cap9').value));
- if(activeBrief9.example||activeBrief9.kind?.startsWith('catalog'))clauses.push(c.assume+'.');
- current9().forEach((a,k)=>add(c.phase[k],a.map((v,j)=>v===null?'':c.names[j]+' '+pretty9(v,loc)+' '+c.units[j]).filter(Boolean).join(' · ')));
- if(activeBrief9.note)clauses.push(russian?activeBrief9.ruNote:activeBrief9.note);
- add(c.prefer,russian?LC.ruLang:LC.userLang);
- clauses.push('',c.visitor);
- return clauses.join('\n')
+ if(!russian&&!ru9)return investorLetter14();
+ const b=activeBrief9,c=russian?R:D,topic=clip9(get9('what9').value),goal=clip9(get9('goal9').value);
+ const kind=b.kind||'',same=b.base&&b.base===topic,head=same&&russian?b.ruBase:topic;
+ const out=russian?['Для команды района · язык ответа — '+LC.ruLang]:[c.hello,''];
+ if(head)out.push((same&&kind.startsWith('plant')?'Встреча с предприятием':same&&/^map/.test(kind)?'На карте':same&&kind.startsWith('plot')?'Место':same&&kind.startsWith('parcel-')?'Тема':'Проект')+' — '+head);
+ if(goal)out.push(russian&&b.agenda!=null&&goal===D.agenda[b.agenda]?R.agenda[b.agenda]:goal);
+ if(b.note)out.push(russian?b.ruNote:b.note);
+ const verbs=['выбрать участок','подключить сети','организовать подбор и обучение сотрудников','найти партнёров','уточнить меры поддержки'];
+ const skip=!same?[]:kind.startsWith('parcel-life-work')?[2]:kind.startsWith('plot')||kind==='parcel-site-land'?[0,1]:kind==='parcel-site-rooms'?[0]:[];
+ const todo=flag9().filter(j=>!skip.includes(j)).map(x=>verbs[x]);
+ if(todo.length)out.push('Просим помочь '+(todo.length===1?todo[0]:todo.slice(0,-1).join(', ')+(todo.length>1&&todo.at(-1).includes(' и ')?', а также ':' и ')+todo.at(-1))+'.');
+ const when=clip9(get9('target9').value),budget=clip9(get9('cap9').value);
+ if(when)out.push('Планируемый запуск — '+when);
+ if(budget)out.push('Инвестиции — '+budget);
+ const vals=current9(),ph=[0,1].filter(k=>vals[k].some(v=>v!==null));
+ if(ph.length){
+  out.push('',(b.example?'Пример с сайта · ':'')+ph.map(k=>c.phase[k]).join(' → '));
+  c.names.forEach((name,i)=>{
+   if(ph.every(k=>vals[k][i]===null))return;
+   out.push(name+' '+ph.map(k=>vals[k][i]==null?'—':pretty9(vals[k][i],'ru')+' '+c.units[i]).join(' → '))
+  });
+ }
+ if(!russian)out.push('',c.visitor);
+ else if(!goal&&!head&&!b.note&&!todo.length)out.push('Хотим обсудить размещение проекта в Тюлячинском районе.');
+ return out.join('\n')
 }
+
+
 function compose9(){
  const draft=get9('draft9').value.trim(),s=draft.toWellFormed?.()??draft,link=get9('toMail9');
  const url='mailto:telache@tatar.ru?subject='+encodeURIComponent(D.inquiry)+'&body='+encodeURIComponent(s);
  if(!s||url.length>7900){link.removeAttribute('href');link.hidden=true;text9('limit9',s?D.long:'')}
- else{link.hidden=false;link.href=url;text9('limit9',url.length>2000?D.long:'')}
+ else{link.hidden=false;link.href=url;text9('limit9','')}
  ['save9','copy9','print9'].forEach(id=>get9(id).disabled=!s)
 }
 get9('preview9').onclick=()=>{
@@ -765,7 +892,8 @@ function spot9(key,refresh=true){
  let j=spots9.indexOf(key);if(j===-1)return;
  all('[data-point],[data-spot]').forEach(x=>{let on=(x.dataset.point||x.dataset.spot)===key;x.classList.toggle('is-active',on);switch9(x,on)});
  text9('placeName',D.ptNames[j]);text9('placeRole',D.roles[j]);$('openMap').href='https://2gis.ru/'+maps9[j];$('parkMapLink').hidden=j!==0;
- $('pointMeet').onclick=()=>startBrief9({kind:'map'+j,base:D.ptNames[j],ruBase:placesRu9[j],tasks:j===0?[0,1]:[3]});
+ text9('pointMeet',j===0||j===5?D.done:D.meet);
+ $('pointMeet').onclick=()=>startBrief9({kind:'map'+j,base:D.ptNames[j],ruBase:placesRu9[j],tasks:j===0?[0,1]:j===5?[0]:[3]});
  if(refresh)remember9('place-'+key)
 }
 all('[data-point],[data-spot]').forEach(x=>{
@@ -777,7 +905,7 @@ let chosenFirm9=0;
 const firmNamesRu9=['Кряж','ЛМР Пласт','Авангард-Строй','СК Полимер','Богородские розы теплицы','Созидание · производство резиновой крошки','Трейд-К'];
 function firm9(n,go=true){
  chosenFirm9=n;all('[data-firm]').forEach((b,j)=>switch9(b,n===j));
- $('oneFirm9').hidden=false;text9('residentName',firmTitles9[n]);text9('residentOffer',D.focus[n]);
+ $('oneFirm9').hidden=false;text9('residentName',firmTitles9[n]);text9('residentOffer',D.stories[n]||D.focus[n]);$('reportSource').hidden=!D.stories[n];
  const set=[[3,0],[2,3,4,9],[0,1,9],[2,3],[4,7],[3,0],[0,3]][n];
  $('related9').innerHTML=set.map(k=>'<a class="under9" href="#idea-'+(k+1)+'">'+D.cards[k].title+'</a>').join('');
  $('meetFirm').onclick=()=>startBrief9({kind:'plant'+n,base:firmTitles9[n],ruBase:firmNamesRu9[n],tasks:[3]});
@@ -793,7 +921,7 @@ function pick9(j,manual=true){
  if(manual)remember9('map-'+j);
 }
 all('[data-z9]').forEach(b=>b.onclick=()=>pick9(+b.dataset.z9));
-$('askZone9').onclick=()=>startBrief9({kind:'plot'+land9,base:LC.lang==='tt'?'Парктагы 0'+land9+' нче кишәрлек':D.park+' · '+D.zone+' 0'+land9,ruBase:'Промпарк «Тюлячи» · зона 0'+land9+' по схеме на сайте',tasks:[0,1],note:D.zInfo[land9-1],ruNote:['Проверим, можно ли зарезервировать смежный участок для расширения.','Нужно проверить границы доступной части участка, подъезд и разворот фур.','Нужно проверить отступы от границы и расположение точек подключения электричества и воды.','Можно ли объединить два участка? Кому принадлежит полоса между ними?','Просим уточнить ширину зоны, право проезда и возможность строительства.'][land9-1]});
+$('askZone9').onclick=()=>startBrief9({kind:'plot'+land9,base:LC.lang==='zh'?D.park+' · 0'+land9+'号区域':LC.lang==='tt'?'Парктагы 0'+land9+' нче кишәрлек':D.park+' · '+D.zone+' 0'+land9,ruBase:'Промпарк «Тюлячи» · зона 0'+land9+' по схеме на сайте',tasks:[0,1],note:D.zInfo[land9-1],ruNote:['Можно ли начать на одном из трёх участков и зарезервировать смежный участок для расширения?','Какая часть участка подходит для строительства? Достаточно ли места для заезда и разворота фур?','Какие нужны отступы от границы? Где ближайшие точки подключения электричества и воды?','Можно ли объединить два участка? Кому принадлежит полоса между ними?','Просим уточнить ширину зоны, право проезда и возможность строительства.'][land9-1]});
 function initPark9(){
  if(scene9||$('siteModel').classList.contains('still'))return;
  try{scene9=makePark($('viewport'),pick9)}catch(err){console.warn('Park illustration',err)}
@@ -865,8 +993,8 @@ function showCard9(n,withNumbers=false,keep=false){
  $('drag9').oninput=e=>setQty9(+e.target.value);
  all('[data-money9]').forEach(a=>a.oninput=()=>{v[+a.dataset.money9]=a.valueAsNumber;refresh9(n)});
  $('restore9').onclick=()=>{volumes9[n][selection9[n]]=selection9[n]?c.altern.slice():districtEconomy.base(n);showCard9(n,true,true)};
- $('peerAsk9').onclick=()=>{let a=calc9(n),cs=c.candidates.map(x=>x[0]).join(', ');
- startBrief9({kind:'catalog'+n,base:c.title,ruBase:c.ru,tasks:[3],note:LC.lang==='tt'?'Менә кемнәр белән очрашырга телибез — '+cs+'.'+(a.issue?'':' Сайттагы исәп буенча еллык нәтиҗә — '+rub9(a.profit)+'. Бу якынча исәп кенә.'):D.assess+' — '+cs+'. '+(a.issue?'':D.money[2]+' — '+rub9(a.profit)+'. '+D.noteMoney),ruNote:'Возможные партнёры для обсуждения проекта — '+cs+'. '+(a.issue?'':'Результат по модели до налогов, процентов и амортизации за год — '+pretty9(a.profit,'ru')+' ₽.')})};
+ $('peerAsk9').onclick=()=>{let a=calc9(n),cs=c.ruNames.join(', ');
+ startBrief9({kind:'catalog'+n,base:c.title,ruBase:c.ru,tasks:[3],note:projectEnquiry14(n,a,c),ruNote:'Возможные партнёры для обсуждения проекта — '+cs+'. '+(a.issue?'':'Результат по модели до налогов, процентов и амортизации за год — '+pretty9(a.profit,'ru')+' ₽.')})};
  $('localPrint9').onclick=()=>paperCard9(n);
  $('more9').open=withNumbers;refresh9(n);
  page9.scrollTop=keep?top:0;
@@ -903,7 +1031,16 @@ function refresh9(n){
  const previous=$('variations9').contains(document.activeElement)?document.activeElement.dataset.sense9:undefined;
  $('variations9').innerHTML=a.series.filter((e,j,r)=>r.findIndex(x=>x.q===e.q)===j).map(z=>`<button data-sense9="${z.q}" aria-pressed="${z.q===v[0]}"><span>${pretty9(z.q)}</span><b class="${z.profit<0?'negative9':''}">${rub9(z.profit)}</b></button>`).join('');
  all('[data-sense9]').forEach(b=>{b.onclick=()=>setQty9(+b.dataset.sense9);if(previous===b.dataset.sense9)b.focus({preventScroll:true})});
- text9('logistics9',n===12?(LC.lang==='tt'?'Бер рейста '+pretty9(v[0]*10+v[1]*25)+' кг ашлама илтәбез. ':D.weight+' — '+pretty9(v[0]*10+v[1]*25)+'. ')+D.courier+' — '+rub9(a.profit+(v[7]-v[9]*(v[0]+v[1]))*v[8]):'');
+ text9('logistics9',n===12?loadSummary14(pretty9(v[0]*10+v[1]*25),rub9(a.profit+(v[7]-v[9]*(v[0]+v[1]))*v[8])):'');
+}
+function loadSummary14(kg,profit){
+ switch(LC.lang){
+  case 'zh':return '每车装运'+kg+'公斤。改为逐户配送，预计年 EBITDA 为'+profit+'。';
+  case 'hi':return 'एक फेरे में '+kg+' किलो। हर पते पर अलग डिलीवरी करने पर सालाना कमाई का अनुमान '+profit+' है।';
+  case 'en':return 'Load per trip is '+kg+' kg. Annual EBITDA with individual deliveries would be '+profit+'.';
+  case 'tr':return 'Her seferde '+kg+' kg taşınır. Siparişler ayrı adreslere teslim edilirse yıllık FAVÖK '+profit+' olur.';
+  default:return 'Бер рейста '+kg+' кг ашлама илтәбез. '+D.courier+' — '+profit;
+ }
 }
 function paperCard9(n){
  const c=projectData9[n],v=arr9(n),a=calc9(n);
@@ -933,7 +1070,7 @@ page9.addEventListener('close',()=>{
 }});
 $('back9').onclick=()=>page9.close();
 page9.addEventListener('click',e=>{if(e.target!==page9)return;let r=page9.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)page9.close()});
-function tatarRegion9(id,scroll=false){
+function showRegion9(id,scroll=false){
  const rows=D.extras??[],row=rows.find(x=>x[0]===id);
  if(!row)return false;
  const [route,category,pic,caption,title,desc,action,target,ruTitle,ruText,tasks]=row,section=route.startsWith('life-')?'life':'sites';
@@ -954,11 +1091,11 @@ function tatarRegion9(id,scroll=false){
  if(scroll)root.scrollIntoView({block:'start'});
  return true
 }
-if(LC.lang==='tt'){
- tatarRegion9('life-map');tatarRegion9('site-land');
+if(D.extras){
+ showRegion9(D.extras.find(x=>x[0].startsWith('life-'))[0]);showRegion9('site-land');
  all('[data-tt-place]').forEach(item=>item.onclick=()=>{
   const id=item.dataset.ttPlace;
-  if(tatarRegion9(id))remember9(id)
+  if(showRegion9(id))remember9(id)
  })
 }
 
@@ -968,9 +1105,9 @@ function routeW9(){
  if(id){showCard9(+id[2]-1,id[1]==='income');return}
  if(page9.open)page9.close();
  if(s==='brief')return;
- if(LC.lang==='tt'){
+ if(D.extras){
   if(s==='sites')s='site-land';
-  if(tatarRegion9(s,true))return;
+  if(showRegion9(s,true))return;
  }
  if(/^place-(park|rose|nav|aug|alan|zyuri)$/.test(s)){spot9(s.slice(6),false);s='atlas'}
  if(/^park-[1-7]$/.test(s)){firm9(+s.slice(5)-1,false);s='oneFirm9'}
